@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система планирования перевозок</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 18px 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            background-color: #f8f9fa;
+        }
+
+        .tab.active {
+            color: #1e3c72;
+            border-bottom-color: #1e3c72;
+            background-color: #f8f9fa;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: #1e3c72;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5eb;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input[type="number"]:focus {
+            border-color: #1e3c72;
+            outline: none;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #868e96 100%);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .result {
+            background: #f8f9fa;
+            border-left: 4px solid #1e3c72;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border: 1px solid #eaeaea;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-up {
+            background-color: #28a745;
+        }
+
+        .status-down {
+            background-color: #dc3545;
+        }
+
+        .shipment-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid #1e3c72;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .shipment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .shipment-id {
+            font-weight: bold;
+            color: #1e3c72;
+            font-size: 1.2rem;
+        }
+
+        .shipment-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-created { background: #ffc107; color: #000; }
+        .status-in_progress { background: #17a2b8; color: white; }
+        .status-delivered { background: #28a745; color: white; }
+
+        .shipment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .detail-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #e1e5eb;
+            border-top-color: #1e3c72;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border-left-color: #28a745;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                justify-content: center;
+                border-bottom: none;
+                border-right: 3px solid transparent;
+            }
+
+            .tab.active {
+                border-right-color: #1e3c72;
+                border-bottom-color: transparent;
+            }
+
+            h1 {
+                font-size: 2rem;
+                text-align: center;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Система планирования оптимальных перевозок</h1>
+        <p class="subtitle">Расчёт стоимости доставки, отслеживание грузов и аналитика перевозок</p>
+        <div class="status-indicator" id="globalStatus"></div>
+        <span id="statusText">Проверка состояния системы...</span>
+    </header>
+
+    <div class="tabs">
+        <div class="tab active" onclick="showTab('calc')">Расчёт стоимости</div>
+        <div class="tab" onclick="showTab('track')">Отслеживание</div>
+        <div class="tab" onclick="showTab('status')">Статус системы</div>
+    </div>
+
+    <div id="calc" class="tab-content active">
+        <h2>Поиск оптимального тарифа</h2>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="fromCity">Город отправления:</label>
+                <select id="fromCity">
+                    <option value="">Загрузка городов...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="toCity">Город назначения:</label>
+                <select id="toCity">
+                    <option value="">Загрузка городов...</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="weight">Вес груза (кг):</label>
+                <input type="number" id="weight" min="1" max="20000" value="100" placeholder="Например: 100">
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button onclick="calculateOptimalRoute()">Найти оптимальный тариф</button>
+            <button class="btn-secondary" onclick="getAllTariffs()">Показать все тарифы</button>
+        </div>
+
+        <div id="calcResult" class="result"></div>
+    </div>
+
+    <div id="track" class="tab-content">
+        <h2>Отслеживание отправлений</h2>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="shipmentId">ID отправления:</label>
+                <input type="number" id="shipmentId" min="1" placeholder="Введите номер отправления">
+            </div>
+
+            <div class="form-group">
+                <label for="shipmentStatus">Фильтр по статусу:</label>
+                <select id="shipmentStatus">
+                    <option value="">Все статусы</option>
+                    <option value="created">Создан</option>
+                    <option value="in_progress">В пути</option>
+                    <option value="delivered">Доставлен</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button onclick="getShipmentById()">Найти отправление</button>
+            <button class="btn-secondary" onclick="getRecentShipments()">Последние отправления</button>
+        </div>
+
+        <div id="trackResult" class="result"></div>
+    </div>
+
+    <div id="status" class="tab-content">
+        <h2>Статус системы</h2>
+
+        <div class="buttons">
+            <button onclick="checkSystemStatus()">Проверить статус системы</button>
+        </div>
+
+        <div id="statusResult" class="result"></div>
+
+        <div class="result-item">
+            <h3>Информация о сервисах</h3>
+            <p><strong>Тарифный сервис:</strong> <span id="tariffStatus">Не проверен</span></p>
+            <p><strong>Сервис отслеживания:</strong> <span id="trackingStatus">Не проверен</span></p>
+            <p><strong>Агрегатор:</strong> <span id="aggregatorStatus">Не проверен</span></p>
+        </div>
+    </div>
+
+    <script>
+        const SERVICES = {
+            tariff: "http://localhost:8001",
+            tracking: "http://localhost:8002",
+            aggregator: "http://localhost:8003"
+        };
+
+        let cities = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCities();
+            checkSystemStatus();
+        });
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function showLoading(elementId, message = "Загрузка...") {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="loading">${message}</div>`;
+            element.classList.add('active');
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="error">${message}</div>`;
+            element.classList.add('active');
+        }
+
+        function showSuccess(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="success">${message}</div>`;
+            element.classList.add('active');
+        }
+
+        async function loadCities() {
+            const fromSelect = document.getElementById('fromCity');
+            const toSelect = document.getElementById('toCity');
+
+            fromSelect.innerHTML = '<option value="">Загрузка городов...</option>';
+            toSelect.innerHTML = '<option value="">Загрузка городов...</option>';
+
+            try {
+                const response = await fetch(`${SERVICES.tariff}/cities`);
+
+                if (!response.ok) {
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.cities && data.cities.length > 0) {
+                    cities = data.cities;
+                    populateCitySelects();
+                } else {
+                    loadStaticCities();
+                }
+            } catch (error) {
+                loadStaticCities();
+            }
+        }
+
+        function loadStaticCities() {
+            cities = [
+                {city_id: 1, name: "Москва", region: "Центральный"},
+                {city_id: 2, name: "Санкт-Петербург", region: "Северо-Западный"},
+                {city_id: 3, name: "Казань", region: "Приволжский"},
+                {city_id: 4, name: "Екатеринбург", region: "Уральский"},
+                {city_id: 5, name: "Новосибирск", region: "Сибирский"},
+                {city_id: 6, name: "Сочи", region: "Южный"},
+                {city_id: 7, name: "Владивосток", region: "Дальневосточный"}
+            ];
+            populateCitySelects();
+        }
+
+        function populateCitySelects() {
+            const fromSelect = document.getElementById('fromCity');
+            const toSelect = document.getElementById('toCity');
+
+            fromSelect.innerHTML = '<option value="">Выберите город</option>';
+            toSelect.innerHTML = '<option value="">Выберите город</option>';
+
+            cities.forEach(city => {
+                const optionText = `${city.name} ${city.region ? `(${city.region})` : ''}`;
+                const option1 = new Option(optionText, city.city_id);
+                const option2 = new Option(optionText, city.city_id);
+                fromSelect.add(option1);
+                toSelect.add(option2);
+            });
+
+            if (cities.length > 1) {
+                fromSelect.value = cities[0].city_id;
+                toSelect.value = cities[1].city_id;
+            }
+        }
+
+        async function calculateOptimalRoute() {
+            const fromCity = document.getElementById('fromCity').value;
+            const toCity = document.getElementById('toCity').value;
+            const weight = document.getElementById('weight').value;
+
+            if (!fromCity || !toCity) {
+                alert("Пожалуйста, выберите города отправления и назначения");
+                return;
+            }
+
+            if (!weight || weight < 1) {
+                alert("Пожалуйста, укажите корректный вес груза");
+                return;
+            }
+
+            showLoading('calcResult', 'Поиск оптимального тарифа...');
+
+            try {
+                const response = await fetch(
+                    `${SERVICES.aggregator}/optimal-route?` +
+                    `from_city_id=${fromCity}&to_city_id=${toCity}&weight=${weight}`
+                );
+
+                if (!response.ok) {
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayOptimalRoute(data);
+            } catch (error) {
+                showError('calcResult', `Ошибка при поиске тарифа: ${error.message}`);
+            }
+        }
+
+        function displayOptimalRoute(data) {
+            const resultDiv = document.getElementById('calcResult');
+
+            if (!data.success || !data.optimal_tariff) {
+                resultDiv.innerHTML = `
+                    <h3>Результаты поиска</h3>
+                    <div class="error">
+                        ${data.message || 'Не найдено подходящих тарифов для выбранного маршрута.'}
+                    </div>
+                    <p>Попробуйте:</p>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li>Изменить вес груза</li>
+                        <li>Выбрать другие города</li>
+                        <li>Проверить доступность маршрута</li>
+                    </ul>
+                `;
+                resultDiv.classList.add('active');
+                return;
+            }
+
+            const optimal = data.optimal_tariff;
+            const fromCityName = cities.find(c => c.city_id == optimal.from_city_id)?.name || optimal.from_city || 'Город отправления';
+            const toCityName = cities.find(c => c.city_id == optimal.to_city_id)?.name || optimal.to_city || 'Город назначения';
+
+            let html = `
+                <h3>Найден оптимальный тариф</h3>
+                <div class="shipment-card" style="border-left-color: #28a745; background: #f8fff8;">
+                    <div class="shipment-header">
+                        <div class="shipment-id">Тариф #${optimal.tariff_id}</div>
+                        <div style="color: #28a745; font-weight: bold; font-size: 1.5rem;">
+                            ${optimal.price || optimal.final_price || '0'} ₽
+                        </div>
+                    </div>
+
+                    <div style="margin: 15px 0; font-size: 1.2rem; color: #444;">
+                        ${fromCityName} → ${toCityName}
+                    </div>
+
+                    <div class="shipment-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Расстояние</div>
+                            <div class="detail-value">${optimal.distance_km || 'Не указано'} км</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Время доставки</div>
+                            <div class="detail-value">${optimal.estimated_days || 'Не указано'} дней</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Перевозчик</div>
+                            <div class="detail-value">${optimal.carrier || optimal.carrier_name || 'Не указан'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Тип транспорта</div>
+                            <div class="detail-value">${optimal.transport || 'Не указан'}</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding: 15px; background: #e7f3ff; border-radius: 8px;">
+                        <h4 style="color: #1e3c72; margin-bottom: 10px;">Детали расчета</h4>
+                        <p><strong>Вес груза:</strong> ${optimal.weight_kg || document.getElementById('weight').value} кг</p>
+                        <p><strong>Базовая цена:</strong> ${optimal.base_price || '0'} ₽</p>
+                        <p><strong>Цена за км:</strong> ${optimal.price_per_km || '0'} ₽</p>
+                        <p><strong>Минимальная цена:</strong> ${optimal.min_price || '0'} ₽</p>
+                    </div>
+                </div>
+            `;
+
+            resultDiv.innerHTML = html;
+            resultDiv.classList.add('active');
+        }
+
+        async function getAllTariffs() {
+            showLoading('calcResult', 'Загрузка тарифов...');
+
+            try {
+                const response = await fetch(`${SERVICES.tariff}/tariffs?limit=10`);
+
+                if (!response.ok) {
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayAllTariffs(data);
+            } catch (error) {
+                showError('calcResult', `Ошибка при загрузке тарифов: ${error.message}`);
+            }
+        }
+
+        function displayAllTariffs(data) {
+            const resultDiv = document.getElementById('calcResult');
+
+            if (!data.tariffs || data.tariffs.length === 0) {
+                resultDiv.innerHTML = `<h3>Тарифы</h3><div class="error">Тарифы не найдены</div>`;
+                return;
+            }
+
+            let html = `<h3>Доступные тарифы (${data.count || data.tariffs.length})</h3>`;
+
+            data.tariffs.forEach(tariff => {
+                const fromCity = cities.find(c => c.city_id === tariff.from_city_id)?.name || tariff.from_city_id;
+                const toCity = cities.find(c => c.city_id === tariff.to_city_id)?.name || tariff.to_city_id;
+
+                html += `
+                    <div class="result-item">
+                        <div class="shipment-header">
+                            <div class="shipment-id">Тариф #${tariff.tariff_id}</div>
+                            <div>${fromCity} → ${toCity}</div>
+                        </div>
+                        <div class="shipment-details">
+                            <div class="detail-item">
+                                <div class="detail-label">Базовая цена</div>
+                                <div class="detail-value">${tariff.base_price} ₽</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Цена за км</div>
+                                <div class="detail-value">${tariff.price_per_km} ₽</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Мин. цена</div>
+                                <div class="detail-value">${tariff.min_price} ₽</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Срок</div>
+                                <div class="detail-value">${tariff.estimated_days} дн.</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultDiv.innerHTML = html;
+            resultDiv.classList.add('active');
+        }
+
+        async function getShipmentById() {
+            const shipmentId = document.getElementById('shipmentId').value;
+
+            if (!shipmentId) {
+                alert("Пожалуйста, введите ID отправления");
+                return;
+            }
+
+            showLoading('trackResult', 'Поиск отправления...');
+
+            try {
+                const response = await fetch(`${SERVICES.tracking}/shipments/${shipmentId}`);
+
+                if (response.status === 404) {
+                    showError('trackResult', `Отправление #${shipmentId} не найдено`);
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayShipment(data);
+            } catch (error) {
+                showError('trackResult', `Ошибка при поиске отправления: ${error.message}`);
+            }
+        }
+
+        async function getRecentShipments() {
+            const status = document.getElementById('shipmentStatus').value;
+
+            showLoading('trackResult', 'Загрузка отправлений...');
+
+            try {
+                let url = `${SERVICES.tracking}/shipments?limit=10`;
+                if (status) {
+                    url += `&status=${status}`;
+                }
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayRecentShipments(data);
+            } catch (error) {
+                showError('trackResult', `Ошибка при загрузке отправлений: ${error.message}`);
+            }
+        }
+
+        function displayShipment(shipment) {
+            const resultDiv = document.getElementById('trackResult');
+
+            const statusClass = `status-${shipment.status}`;
+            const statusText = {
+                'created': 'Создан',
+                'in_progress': 'В пути',
+                'delivered': 'Доставлен'
+            }[shipment.status] || shipment.status;
+
+            const date = new Date(shipment.created_at).toLocaleString('ru-RU');
+
+            let html = `
+                <h3>Информация об отправлении</h3>
+                <div class="shipment-card">
+                    <div class="shipment-header">
+                        <div class="shipment-id">Отправление #${shipment.shipment_id}</div>
+                        <div class="shipment-status ${statusClass}">${statusText}</div>
+                    </div>
+
+                    <p><strong>Описание:</strong> ${shipment.description || 'Не указано'}</p>
+
+                    <div class="shipment-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Вес</div>
+                            <div class="detail-value">${shipment.weight_kg} кг</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Стоимость</div>
+                            <div class="detail-value">${shipment.final_price} ₽</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Создано</div>
+                            <div class="detail-value">${date}</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                        <p><strong>ID склада отправителя:</strong> ${shipment.from_warehouse_id}</p>
+                        <p><strong>ID склада получателя:</strong> ${shipment.to_warehouse_id}</p>
+                        <p><strong>ID тарифа:</strong> ${shipment.selected_tariff_id}</p>
+                    </div>
+                </div>
+            `;
+
+            resultDiv.innerHTML = html;
+            resultDiv.classList.add('active');
+        }
+
+        function displayRecentShipments(data) {
+            const resultDiv = document.getElementById('trackResult');
+
+            if (!data.shipments || data.shipments.length === 0) {
+                resultDiv.innerHTML = `<h3>Отправления</h3><div class="error">Отправления не найдены</div>`;
+                return;
+            }
+
+            let html = `<h3>Последние отправления (${data.count || data.shipments.length})</h3>`;
+
+            data.shipments.forEach(shipment => {
+                const statusClass = `status-${shipment.status}`;
+                const statusText = {
+                    'created': 'Создан',
+                    'in_progress': 'В пути',
+                    'delivered': 'Доставлен'
+                }[shipment.status] || shipment.status;
+
+                const date = new Date(shipment.created_at).toLocaleString('ru-RU');
+
+                html += `
+                    <div class="shipment-card" onclick="document.getElementById('shipmentId').value=${shipment.shipment_id};getShipmentById()"
+                         style="cursor: pointer; transition: transform 0.2s;"
+                         onmouseover="this.style.transform='translateX(5px)'"
+                         onmouseout="this.style.transform='none'">
+                        <div class="shipment-header">
+                            <div class="shipment-id">Отправление #${shipment.shipment_id}</div>
+                            <div class="shipment-status ${statusClass}">${statusText}</div>
+                        </div>
+
+                        <p><strong>Описание:</strong> ${shipment.description || 'Не указано'}</p>
+
+                        <div class="shipment-details">
+                            <div class="detail-item">
+                                <div class="detail-label">Вес</div>
+                                <div class="detail-value">${shipment.weight_kg} кг</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Стоимость</div>
+                                <div class="detail-value">${shipment.final_price} ₽</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Дата</div>
+                                <div class="detail-value">${date}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultDiv.innerHTML = html;
+            resultDiv.classList.add('active');
+        }
+
+        async function updateShipmentStatus(shipmentId) {
+            if (!shipmentId) {
+                shipmentId = document.getElementById('shipmentId').value;
+            }
+
+            if (!shipmentId) {
+                alert("Пожалуйста, введите ID отправления");
+                return;
+            }
+
+            const currentStatus = document.querySelector('.shipment-status')?.textContent?.toLowerCase();
+            let newStatus = 'in_progress';
+
+            if (currentStatus === 'в пути' || currentStatus === 'in_progress') {
+                newStatus = 'delivered';
+            } else if (currentStatus === 'создан' || currentStatus === 'created') {
+                newStatus = 'in_progress';
+            }
+
+            try {
+                const response = await fetch(`${SERVICES.tracking}/shipments/${shipmentId}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ new_status: newStatus })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+
+                showSuccess('trackResult', `Статус отправления #${shipmentId} обновлён на "${newStatus}"`);
+
+                setTimeout(() => getShipmentById(), 1000);
+            } catch (error) {
+                showError('trackResult', `Ошибка при обновлении статуса: ${error.message}`);
+            }
+        }
+
+        async function checkSystemStatus() {
+            showLoading('statusResult', 'Проверка состояния системы...');
+
+            const globalStatus = document.getElementById('globalStatus');
+            const statusText = document.getElementById('statusText');
+
+            globalStatus.className = 'status-indicator';
+            statusText.textContent = 'Проверка...';
+
+            try {
+                const aggResponse = await fetch(`${SERVICES.aggregator}/system-status`, { timeout: 5000 });
+                const aggData = await aggResponse.json();
+
+                const tariffResponse = await fetch(`${SERVICES.tariff}/health`, { timeout: 3000 });
+                const trackingResponse = await fetch(`${SERVICES.tracking}/health`, { timeout: 3000 });
+
+                document.getElementById('tariffStatus').innerHTML =
+                    `<span class="status-indicator status-up"></span> Работает`;
+                document.getElementById('trackingStatus').innerHTML =
+                    `<span class="status-indicator status-up"></span> Работает`;
+                document.getElementById('aggregatorStatus').innerHTML =
+                    `<span class="status-indicator status-up"></span> Работает`;
+
+                let html = `
+                    <h3>Все системы работают</h3>
+                    <div class="success">
+                        <p>Все микросервисы функционируют нормально.</p>
+                        <p><strong>Тарифный сервис:</strong> порт 8001</p>
+                        <p><strong>Сервис отслеживания:</strong> порт 8002</p>
+                        <p><strong>Агрегатор:</strong> порт 8003</p>
+                    </div>
+                `;
+
+                if (aggData.services) {
+                    html += `<h3>Детальный статус:</h3>`;
+                    for (const [service, info] of Object.entries(aggData.services)) {
+                        html += `<p><strong>${service}:</strong> ${info.status}</p>`;
+                    }
+                }
+
+                document.getElementById('statusResult').innerHTML = html;
+                document.getElementById('statusResult').classList.add('active');
+
+                globalStatus.className = 'status-indicator status-up';
+                statusText.textContent = 'Все системы работают';
+                statusText.style.color = '#28a745';
+
+            } catch (error) {
+                document.getElementById('tariffStatus').innerHTML =
+                    `<span class="status-indicator status-down"></span> Ошибка`;
+                document.getElementById('trackingStatus').innerHTML =
+                    `<span class="status-indicator status-down"></span> Ошибка`;
+                document.getElementById('aggregatorStatus').innerHTML =
+                    `<span class="status-indicator status-down"></span> Ошибка`;
+
+                showError('statusResult', `Ошибка проверки статуса: ${error.message}`);
+
+                globalStatus.className = 'status-indicator status-down';
+                statusText.textContent = 'Ошибка соединения';
+                statusText.style.color = '#dc3545';
+            }
+        }
+
+        async function getDailyStats() {
+            showLoading('analyticsResult', 'Загрузка статистики...');
+
+            try {
+                const response = await fetch(`${SERVICES.tracking}/stats/daily`);
+
+                if (!response.ok) {
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayDailyStats(data);
+            } catch (error) {
+                showError('analyticsResult', `Ошибка при загрузке статистики: ${error.message}`);
+            }
+        }
+
+        function displayDailyStats(stats) {
+            const resultDiv = document.getElementById('analyticsResult');
+
+            let html = `
+                <h3>Статистика перевозок</h3>
+                <div class="shipment-details">
+                    <div class="detail-item" style="background: #e3f2fd;">
+                        <div class="detail-label">Всего отправлений</div>
+                        <div class="detail-value" style="font-size: 1.5rem; color: #1976d2;">
+                            ${stats.total_shipments || '0'}
+                        </div>
+                    </div>
+                    <div class="detail-item" style="background: #e8f5e9;">
+                        <div class="detail-label">Общая выручка</div>
+                        <div class="detail-value" style="font-size: 1.5rem; color: #388e3c;">
+                            ${parseFloat(stats.total_revenue || 0).toFixed(2)} ₽
+                        </div>
+                    </div>
+                    <div class="detail-item" style="background: #fff3e0;">
+                        <div class="detail-label">Средняя цена</div>
+                        <div class="detail-value" style="font-size: 1.5rem; color: #f57c00;">
+                            ${parseFloat(stats.average_price || 0).toFixed(2)} ₽
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (stats.delivered !== undefined) {
+                html += `
+                    <div class="detail-item" style="background: #fce4ec; margin-top: 10px;">
+                        <div class="detail-label">Доставлено</div>
+                        <div class="detail-value" style="font-size: 1.5rem; color: #c2185b;">
+                            ${stats.delivered}
+                        </div>
+                    </div>
+                `;
+            }
+
+            resultDiv.innerHTML = html;
+            resultDiv.classList.add('active');
+        }
+
+        async function getShipmentsByPeriod() {
+            showLoading('analyticsResult', 'Анализ отправлений за 30 дней...');
+
+            try {
+                const response = await fetch(`${SERVICES.tracking}/shipments?days=30`);
+
+                if (!response.ok) {
+                    throw new Error(`Ошибка сервера: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayShipmentsByPeriod(data);
+            } catch (error) {
+                showError('analyticsResult', `Ошибка при анализе: ${error.message}`);
+            }
+        }
+
+        function displayShipmentsByPeriod(data) {
+            const resultDiv = document.getElementById('analyticsResult');
+
+            if (!data.shipments || data.shipments.length === 0) {
+                resultDiv.innerHTML = `
+                    <h3>Анализ за 30 дней</h3>
+                    <div class="error">Нет данных об отправлениях</div>
+                `;
+                return;
+            }
+
+            const totalShipments = data.shipments.length;
+            const totalRevenue = data.shipments.reduce((sum, s) => sum + (s.final_price || 0), 0);
+            const avgPrice = totalShipments > 0 ? totalRevenue / totalShipments : 0;
+
+            let html = `
+                <h3>Анализ за 30 дней</h3>
+                <div class="shipment-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Всего отправлений</div>
+                        <div class="detail-value">${totalShipments}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Общая выручка</div>
+                        <div class="detail-value">${totalRevenue.toFixed(2)} ₽</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Средний чек</div>
+                        <div class="detail-value">${avgPrice.toFixed(2)} ₽</div>
+                    </div>
+                </div>
+            `;
+
+            resultDiv.innerHTML = html;
+            resultDiv.classList.add('active');
+        }
+    </script>
+
+</body>
+</html>

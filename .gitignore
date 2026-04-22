@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+data/raw_data.csv
+data/raw_data1.csv
+.claude/
+.vs/
